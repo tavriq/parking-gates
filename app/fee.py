@@ -11,10 +11,9 @@ def parking_fee(tariff: str, rate: int, start: datetime, end: datetime) -> tuple
         raise ValueError("выезд должен быть позже въезда")
     minutes = int((end - start).total_seconds() // 60)
     long = minutes > MAX_PAID_MINUTES
-    if tariff == "fixed":
-        return rate, long
-    if tariff == "hourly":
-        paid = min(minutes, MAX_PAID_MINUTES)
-        amount = (Decimal(rate) * paid / 60).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
-        return int(amount), long
-    raise ValueError(f"неизвестный тариф: {tariff}")
+    if tariff not in ("hourly", "fixed"):
+        raise ValueError(f"неизвестный тариф: {tariff}")
+    # одна формула для обоих тарифов
+    paid = min(minutes, MAX_PAID_MINUTES)
+    amount = (Decimal(rate) * paid / 60).quantize(Decimal("1"), rounding=ROUND_HALF_UP)
+    return int(amount), long
